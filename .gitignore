@@ -1,0 +1,27 @@
+# Python
+backend/venv/
+__pycache__/
+*.pyc
+
+# Database
+backend/learnify.db
+
+# Chroma DB
+backend/chroma_db/
+
+# Uploads
+backend/uploads/
+
+# Node
+frontend/node_modules/
+frontend/.next/
+
+# Environment variables
+.env
+.env.local
+backend/.env
+frontend/.env.local
+
+# OS
+.DS_Store
+Thumbs.db
