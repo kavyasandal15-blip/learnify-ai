@@ -6,55 +6,71 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 from langchain_groq import ChatGroq
 
-# Folder where embeddings will be stored
+# Folder where embeddings are stored
 CHROMA_PATH = "chroma_db"
 
-# Embedding model
-embeddings = HuggingFaceEmbeddings(
-    model_name="sentence-transformers/all-MiniLM-L6-v2"
-)
+# Lazy-loaded globals
+embeddings = None
+vectorstore = None
 
-print("Testing embeddings...")
-test = embeddings.embed_query("Hello World")
-print("Embedding length:", len(test))
 
-# Initialize ChromaDB
-vectorstore = Chroma(
-    persist_directory=CHROMA_PATH,
-    embedding_function=embeddings
-)
+def get_vectorstore():
+    """
+    Initialize embeddings and Chroma only when needed.
+    """
+    global embeddings, vectorstore
+
+    if vectorstore is None:
+        print("Loading embedding model...")
+
+        embeddings = HuggingFaceEmbeddings(
+            model_name="sentence-transformers/all-MiniLM-L6-v2"
+        )
+
+        vectorstore = Chroma(
+            persist_directory=CHROMA_PATH,
+            embedding_function=embeddings,
+        )
+
+        print("✅ Embedding model loaded")
+        print("✅ Chroma initialized")
+
+    return vectorstore
 
 
 def add_document(text: str, filename: str):
     """
-    Split PDF text into chunks and save them in ChromaDB.
+    Split PDF text into chunks and store them in ChromaDB.
     """
 
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=1000,
-        chunk_overlap=200
+        chunk_overlap=200,
     )
 
     chunks = splitter.split_text(text)
-    print("Chunks:", len(chunks))
+
+    print(f"Chunks created: {len(chunks)}")
 
     docs = [
         Document(
             page_content=chunk,
-            metadata={"source": filename}
+            metadata={"source": filename},
         )
         for chunk in chunks
     ]
 
-    vectorstore.add_documents(docs)
+    get_vectorstore().add_documents(docs)
+
+    print("✅ Document stored in Chroma")
 
 
 def ask_question(question: str):
     """
-    Retrieve relevant chunks and ask Groq.
+    Retrieve relevant chunks and answer using Groq.
     """
 
-    retriever = vectorstore.as_retriever(
+    retriever = get_vectorstore().as_retriever(
         search_type="mmr",
         search_kwargs={
             "k": 6,
