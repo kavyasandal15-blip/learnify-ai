@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.rag import ask_question
+
 from app.models.chat_history import ChatHistory
 
 router = APIRouter(prefix="/chat", tags=["Chat"])
@@ -17,6 +17,8 @@ class ChatRequest(BaseModel):
 
 @router.post("/")
 async def chat(request: ChatRequest, db: Session = Depends(get_db)):
+    from app.rag import ask_question
+
     answer = ask_question(request.question)
 
     chat = ChatHistory(

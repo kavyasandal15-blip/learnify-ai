@@ -1,4 +1,4 @@
-from app.rag import add_document
+
 from fastapi import APIRouter, UploadFile, File, Depends, Form
 from sqlalchemy.orm import Session
 
@@ -40,6 +40,7 @@ async def upload_pdf(
         print("=" * 50)
 
         # Save PDF chunks into ChromaDB
+        add_document(extracted_text, file.filename)
         add_document(extracted_text, file.filename)
 
         # Generate AI course
